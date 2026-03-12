@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PSWLL Snack Shack — Grill Squad Sign-Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+/* ── TOKENS ───────────────────────────────────────────── */
+:root {
+  --navy:      #0D1B2A;
+  --navy-mid:  #152338;
+  --navy-lt:   #1E3355;
+  --green:     #1B5E20;
+  --green-lt:  #2E7D32;
+  --green-field: #2d5a1b;
+  --red:       #C41E3A;
+  --red-lt:    #E53935;
+  --gold:      #F0A500;
+  --gold-lt:   #FFD54F;
+  --cream:     #F5F0E4;
+  --cream-dk:  #EBE3CE;
+  --white:     #FFFFFF;
+  --stitch:    #C41E3A;
+  --shadow:    rgba(0,0,0,.45);
+  --radius:    10px;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+
+body {
+  font-family:'Nunito',sans-serif;
+  background: var(--navy);
+  min-height:100vh;
+  color: var(--cream);
+}
+
+/* ═══════════════════════════════════════════════════════
+   HEADER — stadium marquee
+═══════════════════════════════════════════════════════ */
+header {
+  position: relative;
+  background: var(--navy);
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+/* stadium lights top border */
+.lights-bar {
+  display:flex; gap:0; width:100%;
+  background: #0a1520;
+  border-bottom: 3px solid var(--gold);
+}
+.light-pole {
+  flex:1; height:18px;
+  background: repeating-linear-gradient(
+    90deg, transparent 0, transparent 30px,
+    var(--gold) 30px, var(--gold) 32px
+  );
+  position:relative;
+}
+.light-bulb {
+  position:absolute; top:2px;
+  width:8px; height:8px; border-radius:50%;
+  background: var(--gold-lt);
+  box-shadow: 0 0 8px 3px rgba(240,165,0,.7);
+}
+/* generate light bulbs via clip */
+
+/* field SVG band */
+.field-band {
+  width:100%;
+  height:90px;
+  background: linear-gradient(180deg, #0D1B2A 0%, #1a3a10 60%, #2d5a1b 100%);
+  position:relative;
+  overflow:hidden;
+}
+.field-band::before { /* infield dirt arc */
+  content:'';
+  position:absolute;
+  bottom:-80px; left:50%;
+  transform:translateX(-50%);
+  width:260px; height:160px;
+  border-radius:50%;
+  background: radial-gradient(ellipse at center, #8B5E3C 0%, #7a4f2a 60%, transparent 100%);
+  opacity:.7;
+}
+.field-band::after { /* pitcher mound dot */
+  content:'⚾';
+  font-size:32px;
+  position:absolute;
+  top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 12px rgba(255,255,255,.4));
+  animation: spin 12s linear infinite;
+}
+@keyframes spin { to { transform:translate(-50%,-50%) rotate(360deg); } }
+
+/* base paths */
+.diamond-wrap {
+  position:absolute;
+  bottom:4px; left:50%;
+  transform:translateX(-50%);
+  width:60px; height:60px;
+}
+.diamond-wrap svg { width:100%; height:100%; }
+
+/* scoreboard area */
+.scoreboard {
+  background: linear-gradient(180deg, #0a1520 0%, var(--navy) 100%);
+  border-top: 4px solid var(--gold);
+  border-bottom: 4px solid var(--gold);
+  padding: 24px 20px 18px;
+  text-align:center;
+  position:relative;
+}
+.scoreboard::before, .scoreboard::after {
+  content:'';
+  position:absolute; top:0; bottom:0; width:40px;
+  background: repeating-linear-gradient(
+    0deg, rgba(240,165,0,.08) 0, rgba(240,165,0,.08) 2px, transparent 2px, transparent 8px
+  );
+}
+.scoreboard::before { left:0; }
+.scoreboard::after  { right:0; }
+
+.org-line {
+  font-family:'Oswald',sans-serif; font-size:13px; font-weight:500;
+  letter-spacing:4px; color:var(--gold); text-transform:uppercase;
+  margin-bottom:6px;
+}
+.park-line {
+  font-family:'Oswald',sans-serif; font-size:15px; font-weight:600;
+  letter-spacing:3px; color:var(--cream); text-transform:uppercase;
+  margin-bottom:10px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.park-line span.dot { color:var(--red); font-size:20px; line-height:1; }
+
+.main-title {
+  font-family:'Anton',sans-serif;
+  font-size: clamp(46px, 10vw, 96px);
+  line-height:1;
+  color:var(--white);
+  letter-spacing:2px;
+  text-shadow:
+    0 0 40px rgba(240,165,0,.25),
+    4px 4px 0 var(--red),
+    7px 7px 0 rgba(0,0,0,.5);
+  margin-bottom:4px;
+}
+.main-title em { color:var(--gold); font-style:normal; }
+
+.sub-title {
+  font-family:'Oswald',sans-serif; font-size:clamp(14px,3vw,20px);
+  font-weight:400; letter-spacing:3px; color:var(--cream-dk);
+  text-transform:uppercase; margin-bottom:18px;
+}
+
+/* badge strip */
+.badge-strip {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
+}
+.badge {
+  background: transparent;
+  border: 2px solid var(--gold);
+  color:var(--gold);
+  font-family:'Oswald',sans-serif; font-size:12px;
+  font-weight:600; letter-spacing:1.5px; text-transform:uppercase;
+  padding:5px 14px; border-radius:3px;
+  box-shadow: inset 0 0 0 1px rgba(240,165,0,.1);
+}
+.badge.accent {
+  background:var(--red); border-color:var(--red); color:var(--white);
+}
+
+/* stitching divider */
+.stitch-bar {
+  height:16px; background:var(--navy-mid);
+  display:flex; align-items:center; justify-content:center;
+  gap:14px; padding:0 20px; overflow:hidden;
+}
+.stitch-bar span {
+  color:var(--red); font-size:12px; letter-spacing:6px; opacity:.6;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════════════════ */
+main { max-width:960px; margin:0 auto; padding:28px 16px 70px; }
+
+/* month section — scoreboard inning label */
+.month-section { margin-bottom:36px; }
+.month-label {
+  display:flex; align-items:center; gap:14px;
+  margin-bottom:16px;
+  border-bottom:3px solid var(--navy-lt);
+  padding-bottom:10px;
+}
+.month-tab {
+  background:var(--red);
+  font-family:'Anton',sans-serif; font-size:22px; letter-spacing:2px;
+  color:var(--white); padding:4px 18px 4px 14px;
+  clip-path:polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+.month-name {
+  font-family:'Oswald',sans-serif; font-size:20px; font-weight:600;
+  color:var(--gold); letter-spacing:2px; text-transform:uppercase;
+}
+.month-rule { flex:1; height:2px; background:var(--navy-lt); }
+
+/* date card — baseball card style */
+.date-card {
+  background:var(--cream);
+  border-radius:8px;
+  overflow:hidden;
+  margin-bottom:14px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.5), 0 0 0 3px var(--navy-lt);
+  position:relative;
+}
+/* stitching effect on left edge */
+.date-card::before {
+  content:'';
+  position:absolute; left:0; top:0; bottom:0; width:12px;
+  background:
+    radial-gradient(circle at 6px 12px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 28px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 44px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 60px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 76px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 92px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 108px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 124px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 140px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 156px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 172px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 188px, var(--stitch) 3px, transparent 3px);
+  background-color: var(--red);
+  z-index:1;
+}
+.date-card::after {
+  content:'';
+  position:absolute; right:0; top:0; bottom:0; width:12px;
+  background:
+    radial-gradient(circle at 6px 12px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 28px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 44px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 60px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 76px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 92px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 108px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 124px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 140px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 156px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 172px, var(--stitch) 3px, transparent 3px),
+    radial-gradient(circle at 6px 188px, var(--stitch) 3px, transparent 3px);
+  background-color: var(--red);
+  z-index:1;
+}
+
+.date-header {
+  background: var(--navy);
+  padding:10px 20px 10px 22px;
+  display:flex; align-items:center; gap:10px;
+  position:relative; z-index:2;
+}
+.date-header-icon { font-size:18px; flex-shrink:0; }
+.date-title {
+  font-family:'Oswald',sans-serif; font-size:17px; font-weight:600;
+  color:var(--gold); letter-spacing:1px; text-transform:uppercase; flex:1;
+}
+.date-pill {
+  font-family:'Courier Prime',monospace; font-size:12px; font-weight:700;
+  background:var(--navy-lt); color:var(--cream-dk);
+  padding:3px 12px; border-radius:3px; border:1px solid var(--navy-lt);
+  white-space:nowrap;
+}
+.date-pill.full { background:var(--green-lt); color:#fff; border-color:var(--green-lt); }
+
+/* slot rows */
+.slot-list { padding:6px 14px; color:var(--navy); }
+.slot-row {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 6px; border-bottom:1.5px solid var(--cream-dk);
+  border-radius:6px; flex-wrap:wrap; transition:background .12s;
+}
+.slot-row:last-child { border-bottom:none; }
+.slot-row:hover { background:rgba(13,27,42,.05); }
+.slot-icon { font-size:15px; flex-shrink:0; }
+.slot-time {
+  font-family:'Oswald',sans-serif; font-size:15px; font-weight:600;
+  color:var(--navy); min-width:165px; white-space:nowrap; letter-spacing:.5px;
+}
+.slot-mid { flex:1; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.open-badge {
+  background:var(--cream-dk); border:2px dashed #bbb;
+  border-radius:4px; padding:3px 12px;
+  font-family:'Oswald',sans-serif; font-size:12px; font-weight:600;
+  color:#7a6a50; letter-spacing:1px; text-transform:uppercase;
+}
+.vol-info { display:flex; flex-direction:column; gap:2px; }
+.vol-chip {
+  background:#e8f5e9; border:2px solid #66bb6a; border-radius:4px;
+  padding:3px 12px; font-family:'Oswald',sans-serif; font-size:13px;
+  font-weight:600; color:#1b5e20; letter-spacing:.5px;
+  display:flex; align-items:center; gap:6px;
+  max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.vol-email {
+  font-family:'Courier Prime',monospace; font-size:11px; color:#888;
+  padding-left:4px; max-width:230px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.slot-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+
+/* ── BUTTONS ── */
+.btn {
+  font-family:'Oswald',sans-serif; font-weight:600; letter-spacing:1px;
+  text-transform:uppercase; font-size:13px; padding:6px 18px;
+  border-radius:4px; cursor:pointer; border:2px solid transparent;
+  transition:transform .1s, box-shadow .1s, background .12s, color .12s;
+  white-space:nowrap;
+}
+.btn:active { transform:translate(1px,1px); }
+
+.btn-signup {
+  background:var(--red); color:var(--white); border-color:var(--red);
+  box-shadow:3px 3px 0 rgba(0,0,0,.3);
+}
+.btn-signup:hover { background:#a8162f; }
+
+.btn-remove {
+  background:transparent; color:#999; border-color:#ccc;
+  font-size:11px; padding:4px 12px;
+}
+.btn-remove:hover { background:#fde0e4; border-color:var(--red); color:var(--red); }
+
+/* mini cal buttons */
+.cal-btns { display:flex; gap:5px; }
+.btn-cal {
+  font-family:'Oswald',sans-serif; font-size:11px; font-weight:600;
+  letter-spacing:.5px; text-transform:uppercase;
+  padding:4px 10px; border-radius:4px; cursor:pointer;
+  border:2px solid; transition:transform .1s, box-shadow .1s;
+  text-decoration:none; display:inline-flex; align-items:center; gap:4px;
+  white-space:nowrap; box-shadow:2px 2px 0 rgba(0,0,0,.2);
+}
+.btn-cal:active { transform:translate(1px,1px); box-shadow:none; }
+.btn-ics  { background:#e8eaf6; color:#283593; border-color:#9fa8da; }
+.btn-ics:hover  { background:#c5cae9; }
+.btn-gcal { background:#fce4ec; color:#880e4f; border-color:#f48fb1; }
+.btn-gcal:hover { background:#f8bbd0; }
+
+/* ═══════════════════════════════════════════════════════
+   OVERLAY + MODALS
+═══════════════════════════════════════════════════════ */
+.overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(5,10,18,.75); backdrop-filter:blur(4px);
+  z-index:200; align-items:center; justify-content:center;
+}
+.overlay.open { display:flex; }
+
+.modal {
+  background:var(--cream); border-radius:10px;
+  border:4px solid var(--navy-mid);
+  box-shadow:0 0 0 2px var(--gold), 10px 10px 0 rgba(0,0,0,.5);
+  padding:28px 26px; width:min(460px,94vw); text-align:center;
+  animation:pop .25s cubic-bezier(.34,1.56,.64,1) both;
+  position:relative; overflow:hidden;
+}
+/* stitching top/bottom bar */
+.modal::before, .modal::after {
+  content:'';
+  position:absolute; left:0; right:0; height:10px;
+  background: repeating-linear-gradient(
+    90deg, var(--red) 0, var(--red) 6px, transparent 6px, transparent 14px
+  );
+}
+.modal::before { top:0; }
+.modal::after  { bottom:0; }
+@keyframes pop { from{transform:scale(.75);opacity:0} to{transform:scale(1);opacity:1} }
+
+.modal-eyebrow {
+  font-family:'Oswald',sans-serif; font-size:11px; font-weight:600;
+  letter-spacing:3px; color:var(--red); text-transform:uppercase;
+  margin:6px 0 4px;
+}
+.modal-icon { font-size:44px; display:block; margin:0 auto 4px; }
+.modal-title {
+  font-family:'Anton',sans-serif; font-size:34px; letter-spacing:2px;
+  color:var(--navy); text-shadow:2px 2px 0 rgba(0,0,0,.1);
+  margin-bottom:6px;
+}
+.modal-desc { font-size:13px; color:#5a4a30; font-weight:700; margin-bottom:12px; }
+.modal-slot-box {
+  background:var(--navy); color:var(--gold);
+  font-family:'Oswald',sans-serif; font-size:15px; font-weight:600;
+  letter-spacing:1px; text-transform:uppercase;
+  border-radius:6px; padding:10px 16px; margin-bottom:14px; line-height:1.6;
+  box-shadow:inset 0 0 0 2px var(--gold);
+}
+
+.field-label {
+  display:block; text-align:left; font-family:'Oswald',sans-serif;
+  font-size:11px; font-weight:700; letter-spacing:2px; color:var(--navy);
+  text-transform:uppercase; margin-bottom:5px; margin-top:12px;
+}
+input[type="text"], input[type="email"] {
+  width:100%; padding:11px 14px; border:2.5px solid #cbbf9f;
+  border-radius:6px; font-family:'Nunito',sans-serif; font-size:15px;
+  font-weight:700; color:var(--navy); background:#fff; outline:none;
+  transition:border-color .2s;
+}
+input:focus { border-color:var(--navy); }
+input::placeholder { color:#bba97a; font-weight:400; }
+input.err { border-color:var(--red)!important; animation:shake .3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+.cal-note {
+  display:flex; align-items:flex-start; gap:8px; text-align:left;
+  background:#e8eaf6; border:2px solid #9fa8da; border-radius:6px;
+  padding:8px 12px; margin-top:12px;
+  font-family:'Nunito',sans-serif; font-size:12px; font-weight:700; color:#283593;
+}
+.modal-btns { display:flex; gap:10px; justify-content:center; margin-top:18px; }
+.btn-modal-confirm {
+  background:var(--red); color:#fff; font-size:16px; padding:10px 28px;
+  font-family:'Anton',sans-serif; letter-spacing:2px;
+  border:none; border-radius:4px; box-shadow:4px 4px 0 rgba(0,0,0,.3);
+  cursor:pointer; transition:background .12s, transform .1s;
+}
+.btn-modal-confirm:hover { background:#a8162f; }
+.btn-modal-confirm:active { transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(0,0,0,.3); }
+.btn-modal-cancel {
+  background:transparent; color:#7a6a50; border:2px solid #cbbf9f;
+  border-radius:4px; padding:10px 20px; font-family:'Oswald',sans-serif;
+  font-size:14px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+  cursor:pointer; transition:background .12s;
+}
+.btn-modal-cancel:hover { background:var(--cream-dk); }
+
+/* SUCCESS MODAL */
+.success-box {
+  background:var(--cream); border-radius:10px;
+  border:4px solid var(--green-lt);
+  box-shadow:0 0 0 2px var(--gold), 10px 10px 0 rgba(0,0,0,.5);
+  padding:28px 26px; width:min(480px,94vw); text-align:center;
+  animation:pop .25s cubic-bezier(.34,1.56,.64,1) both;
+  position:relative; overflow:hidden;
+}
+.success-box::before, .success-box::after {
+  content:'';
+  position:absolute; left:0; right:0; height:10px;
+  background: repeating-linear-gradient(
+    90deg, var(--green-lt) 0, var(--green-lt) 6px, transparent 6px, transparent 14px
+  );
+}
+.success-box::before { top:0; }
+.success-box::after  { bottom:0; }
+.success-title {
+  font-family:'Anton',sans-serif; font-size:38px; letter-spacing:2px;
+  color:var(--green); margin:8px 0 4px;
+  text-shadow:2px 2px 0 rgba(0,0,0,.1);
+}
+.success-recap {
+  background:var(--navy); color:var(--gold); border-radius:6px;
+  font-family:'Oswald',sans-serif; font-size:15px; font-weight:600;
+  letter-spacing:1px; text-transform:uppercase;
+  padding:10px 16px; margin:10px 0; line-height:1.7;
+  box-shadow:inset 0 0 0 2px var(--gold);
+}
+.success-sub { font-size:13px; color:#555; font-weight:700; margin-bottom:12px; }
+
+.cal-panel {
+  background:#fff; border:2.5px solid #cbbf9f; border-radius:8px;
+  padding:14px 16px; margin:12px 0;
+}
+.cal-panel-label {
+  font-family:'Oswald',sans-serif; font-size:13px; font-weight:700;
+  letter-spacing:2px; text-transform:uppercase; color:var(--navy);
+  margin-bottom:10px;
+}
+.cal-panel-btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+.btn-big-cal {
+  font-family:'Oswald',sans-serif; font-size:13px; font-weight:700;
+  letter-spacing:1px; text-transform:uppercase;
+  padding:9px 20px; border-radius:4px; cursor:pointer;
+  border:2px solid; box-shadow:3px 3px 0 rgba(0,0,0,.2);
+  transition:transform .1s, box-shadow .1s;
+  text-decoration:none; display:inline-flex; align-items:center; gap:7px;
+}
+.btn-big-cal:active { transform:translate(2px,2px); box-shadow:none; }
+.btn-big-ics  { background:#e8eaf6; color:#283593; border-color:#9fa8da; }
+.btn-big-ics:hover  { background:#c5cae9; }
+.btn-big-gcal { background:#fce4ec; color:#880e4f; border-color:#f48fb1; }
+.btn-big-gcal:hover { background:#f8bbd0; }
+.alarm-pill {
+  display:inline-flex; align-items:center; gap:5px;
+  background:#fff3e0; border:2px solid #ff9800; border-radius:4px;
+  padding:4px 14px; font-family:'Oswald',sans-serif;
+  font-size:11px; font-weight:700; letter-spacing:1px;
+  color:#e65100; margin-top:10px; text-transform:uppercase;
+}
+.btn-done {
+  background:var(--navy); color:var(--gold);
+  font-family:'Anton',sans-serif; font-size:22px; letter-spacing:2px;
+  padding:10px 36px; border:none; border-radius:4px;
+  box-shadow:4px 4px 0 rgba(0,0,0,.4); cursor:pointer;
+  margin-top:8px; transition:background .12s, transform .1s;
+}
+.btn-done:hover { background:var(--navy-lt); }
+.btn-done:active { transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(0,0,0,.4); }
+
+/* TOAST */
+#toast {
+  position:fixed; bottom:28px; left:50%;
+  transform:translateX(-50%) translateY(90px);
+  background:var(--navy); color:var(--gold);
+  font-family:'Oswald',sans-serif; font-size:15px; font-weight:600;
+  letter-spacing:1px; text-transform:uppercase;
+  padding:12px 28px; border-radius:4px;
+  border:2px solid var(--gold); box-shadow:4px 4px 0 rgba(0,0,0,.5);
+  z-index:300; pointer-events:none;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1), opacity .35s;
+  opacity:0; white-space:nowrap;
+}
+#toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+/* FOOTER */
+footer {
+  background: var(--navy-mid);
+  border-top:4px solid var(--gold);
+  text-align:center; padding:20px 16px;
+}
+.footer-logo {
+  font-family:'Anton',sans-serif; font-size:22px; letter-spacing:3px;
+  color:var(--gold); display:block; margin-bottom:4px;
+}
+.footer-sub {
+  font-family:'Oswald',sans-serif; font-size:12px; font-weight:500;
+  letter-spacing:2px; color:var(--cream-dk); text-transform:uppercase;
+}
+
+@media(max-width:540px){
+  .slot-time { min-width:130px; font-size:13px; }
+  .btn { font-size:11px; padding:5px 12px; }
+  .cal-panel-btns { flex-direction:column; align-items:center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <!-- stadium lights -->
+  <div class="lights-bar" id="lights"></div>
+
+  <!-- field band -->
+  <div class="field-band">
+    <div class="diamond-wrap">
+      <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="30,4 56,30 30,56 4,30" fill="none" stroke="#F0A500" stroke-width="2.5" opacity=".6"/>
+        <rect x="26" y="26" width="8" height="8" fill="#8B5E3C" rx="1"/>
+        <circle cx="30" cy="4"  r="4" fill="#F0A500" opacity=".8"/>
+        <circle cx="56" cy="30" r="4" fill="#F0A500" opacity=".8"/>
+        <circle cx="30" cy="56" r="4" fill="#F0A500" opacity=".8"/>
+        <circle cx="4"  cy="30" r="4" fill="#F0A500" opacity=".8"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- scoreboard marquee -->
+  <div class="scoreboard">
+    <div class="org-line">⚾ &nbsp; Pasadena Southwest Little League &nbsp; ⚾</div>
+    <div class="park-line">
+      <span>📍</span>
+      <span>Allendale Park</span>
+      <span class="dot">•</span>
+      <span>Snack Shack</span>
+    </div>
+
+    <div class="main-title">GRILL<em>&nbsp;SQUAD</em></div>
+    <div class="sub-title">🍔 &nbsp; Volunteer Sign-Up &nbsp; • &nbsp; Spring 2026 &nbsp; 🍔</div>
+
+    <div class="badge-strip">
+      <span class="badge accent">⚾ PSWLL</span>
+      <span class="badge">📍 Allendale Park</span>
+      <span class="badge">🗓️ Every Saturday</span>
+      <span class="badge">📅 Mar 14 – May 10</span>
+      <span class="badge">🔥 1 Griller/Slot</span>
+      <span class="badge">⏰ Calendar Reminder</span>
+    </div>
+  </div>
+
+  <div class="stitch-bar">
+    <span>· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·</span>
+  </div>
+</header>
+
+<!-- ═══ MAIN ═══ -->
+<main id="main"></main>
+
+<!-- ═══ SIGN-UP MODAL ═══ -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <span class="modal-icon">🍔⚾</span>
+    <div class="modal-eyebrow">PSWLL · Allendale Park · Snack Shack</div>
+    <div class="modal-title">SIGN ME UP!</div>
+    <div class="modal-desc">Claim your grilling shift — the team is counting on you!</div>
+    <div class="modal-slot-box" id="modal-info"></div>
+
+    <label class="field-label" for="inp-name">Your Name</label>
+    <input type="text"  id="inp-name"  placeholder="Full name"       maxlength="60"  autocomplete="name"/>
+
+    <label class="field-label" for="inp-email">Email Address</label>
+    <input type="email" id="inp-email" placeholder="you@example.com" maxlength="120" autocomplete="email"/>
+
+    <div class="cal-note">
+      📆 After signing up, you'll get calendar options with a <strong>1-day-before reminder</strong> built in!
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn-modal-confirm" onclick="confirmSignUp()">⚾ LET'S GRILL!</button>
+      <button class="btn-modal-cancel"  onclick="closeSignUp()">Nevermind</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SUCCESS MODAL ═══ -->
+<div class="overlay" id="success-overlay">
+  <div class="success-box">
+    <span class="modal-icon">🎉⚾</span>
+    <div class="modal-eyebrow">PSWLL · Allendale Park</div>
+    <div class="success-title">YOU'RE ON THE GRILL!</div>
+    <div class="success-recap" id="success-recap"></div>
+    <p class="success-sub">Add this to your calendar — your reminder fires 1 day before!</p>
+
+    <div class="cal-panel">
+      <div class="cal-panel-label">📆 Add to Your Calendar</div>
+      <div class="cal-panel-btns">
+        <button class="btn-big-cal btn-big-ics" onclick="downloadICS()">📥 Download .ics</button>
+        <a      class="btn-big-cal btn-big-gcal" id="gcal-link" href="#" target="_blank" rel="noopener">📅 Google Calendar</a>
+      </div>
+      <div><span class="alarm-pill">⏰ 1-Day Reminder Included</span></div>
+    </div>
+
+    <button class="btn-done" onclick="closeSuccess()">PLAY BALL! ⚾</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <span class="footer-logo">⚾ PSWLL ⚾</span>
+  <span class="footer-sub">Pasadena Southwest Little League &nbsp;•&nbsp; Allendale Park Snack Shack &nbsp;•&nbsp; Spring 2026</span>
+</footer>
+
+<script>
+// ── DATA ───────────────────────────────────────────────────────────────────
+const SLOTS = [
+  { label:"11:00 AM – 12:00 PM", sh:11, sm:0, eh:12, em:0 },
+  { label:"12:00 PM – 1:00 PM",  sh:12, sm:0, eh:13, em:0 },
+  { label:"1:00 PM – 2:00 PM",   sh:13, sm:0, eh:14, em:0 },
+  { label:"4:00 PM – 5:00 PM",   sh:16, sm:0, eh:17, em:0 },
+  { label:"5:00 PM – 6:00 PM",   sh:17, sm:0, eh:18, em:0 },
+];
+const DATES = [
+  {month:"March 2026",  label:"Saturday, March 14, 2026",  y:2026,mo:3,d:14},
+  {month:"March 2026",  label:"Saturday, March 21, 2026",  y:2026,mo:3,d:21},
+  {month:"March 2026",  label:"Saturday, March 28, 2026",  y:2026,mo:3,d:28},
+  {month:"April 2026",  label:"Saturday, April 4, 2026",   y:2026,mo:4,d:4 },
+  {month:"April 2026",  label:"Saturday, April 11, 2026",  y:2026,mo:4,d:11},
+  {month:"April 2026",  label:"Saturday, April 18, 2026",  y:2026,mo:4,d:18},
+  {month:"April 2026",  label:"Saturday, April 25, 2026",  y:2026,mo:4,d:25},
+  {month:"May 2026",    label:"Saturday, May 2, 2026",     y:2026,mo:5,d:2 },
+  {month:"May 2026",    label:"Saturday, May 9, 2026",     y:2026,mo:5,d:9 },
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+const STORE = 'grillSquad_v4';
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE))||{}; }catch{return{};} }
+function save(s){ localStorage.setItem(STORE, JSON.stringify(s)); }
+let state = load();
+let pending = null;
+let calData = null;
+
+// ── HELPERS ────────────────────────────────────────────────────────────────
+const p2 = n => String(n).padStart(2,'0');
+const dk = dt => `${dt.y}-${p2(dt.mo)}-${p2(dt.d)}`;
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const maskEmail = e => { const [u,d]=e.split('@'); if(!d)return e; return (u.length>3?u.slice(0,3):u[0])+'***@'+d; };
+const dateObj = k => DATES.find(d=>dk(d)===k);
+const slotObj = i => SLOTS[i];
+
+// ── ICS ────────────────────────────────────────────────────────────────────
+function buildICS(dt, sl, name){
+  const y=dt.y,mo=dt.mo,d=dt.d;
+  const dts=`${y}${p2(mo)}${p2(d)}T${p2(sl.sh)}${p2(sl.sm)}00`;
+  const dte=`${y}${p2(mo)}${p2(d)}T${p2(sl.eh)}${p2(sl.em)}00`;
+  const uid=`pswll-grill-${y}${p2(mo)}${p2(d)}-${sl.sh}${p2(sl.sm)}@allendale`;
+  const now=new Date().toISOString().replace(/[-:.]/g,'').slice(0,15)+'Z';
+  return [
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PSWLL Snack Shack//EN',
+    'CALSCALE:GREGORIAN','METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:${uid}`,`DTSTAMP:${now}`,
+    `DTSTART;TZID=America/Los_Angeles:${dts}`,
+    `DTEND;TZID=America/Los_Angeles:${dte}`,
+    `SUMMARY:⚾🍔 PSWLL Grill Squad – ${name}`,
+    `DESCRIPTION:You're on the grill at PSWLL!\\n\\nLocation: Allendale Park Snack Shack\\nDate: ${dt.label}\\nSlot: ${sl.label}\\n\\nThank you for volunteering! 🙌 Play ball!`,
+    'LOCATION:Allendale Park Snack Shack\\, Pasadena\\, CA',
+    'BEGIN:VALARM',
+    'TRIGGER:-P1D',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:⏰ Tomorrow: You're grilling at PSWLL Allendale Park! ${sl.label} 🍔⚾`,
+    'END:VALARM',
+    'END:VEVENT','END:VCALENDAR'
+  ].join('\r\n');
+}
+function downloadICSBlob(dt, sl, name){
+  const blob=new Blob([buildICS(dt,sl,name)],{type:'text/calendar;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=Object.assign(document.createElement('a'),{
+    href:url,
+    download:`PSWLL_Grill_${dt.y}${p2(dt.mo)}${p2(dt.d)}_${p2(sl.sh)}${p2(sl.sm)}.ics`
+  });
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+  showToast('📥 .ICS DOWNLOADED — OPEN TO ADD TO CALENDAR');
+}
+
+// ── GCAL URL ───────────────────────────────────────────────────────────────
+function gcalUrl(dt, sl, name){
+  const y=dt.y,mo=dt.mo,d=dt.d;
+  const fmt=(h,m)=>`${y}${p2(mo)}${p2(d)}T${p2(h)}${p2(m)}00`;
+  return 'https://www.google.com/calendar/render?action=TEMPLATE'
+    +`&text=${encodeURIComponent('⚾🍔 PSWLL Grill Squad – '+name)}`
+    +`&dates=${fmt(sl.sh,sl.sm)}/${fmt(sl.eh,sl.em)}`
+    +`&details=${encodeURIComponent("You're on the grill at PSWLL!\n\nLocation: Allendale Park Snack Shack\nSlot: "+sl.label+"\n\nThank you for volunteering! 🙌 Play ball! ⚾")}`
+    +`&location=${encodeURIComponent('Allendale Park Snack Shack, Pasadena, CA')}`
+    +`&ctz=America/Los_Angeles`;
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────────
+function render(){
+  const main=document.getElementById('main');
+  main.innerHTML='';
+  const emj={"March 2026":"🌱","April 2026":"🌸","May 2026":"☀️"};
+  const months={};
+  DATES.forEach(dt=>{(months[dt.month]=months[dt.month]||[]).push(dt);});
+
+  Object.entries(months).forEach(([month,dates])=>{
+    const sec=document.createElement('div'); sec.className='month-section';
+    sec.innerHTML=`
+      <div class="month-label">
+        <div class="month-tab">${emj[month]||'⚾'} ${month.split(' ')[0].toUpperCase()}</div>
+        <div class="month-name">${month}</div>
+        <div class="month-rule"></div>
+      </div>`;
+
+    dates.forEach(dt=>{
+      const key=dk(dt);
+      const filled=SLOTS.filter((_,i)=>state[`${key}_${i}`]).length;
+      const allFull=filled===SLOTS.length;
+
+      const card=document.createElement('div'); card.className='date-card';
+      card.innerHTML=`
+        <div class="date-header">
+          <span class="date-header-icon">⚾</span>
+          <span class="date-title">${dt.label}</span>
+          <span class="date-pill${allFull?' full':''}">${filled} / ${SLOTS.length} FILLED</span>
+        </div>
+        <div class="slot-list"></div>`;
+      sec.appendChild(card);
+
+      const list=card.querySelector('.slot-list');
+      SLOTS.forEach((sl,i)=>{
+        const sk=`${key}_${i}`;
+        const entry=state[sk];
+        const row=document.createElement('div'); row.className='slot-row';
+        if(entry){
+          const masked=entry.email?maskEmail(entry.email):'';
+          row.innerHTML=`
+            <span class="slot-icon">🔥</span>
+            <span class="slot-time">${sl.label}</span>
+            <div class="slot-mid">
+              <div class="vol-info">
+                <span class="vol-chip">✅ ${esc(entry.name)}</span>
+                ${masked?`<span class="vol-email">✉ ${esc(masked)}</span>`:''}
+              </div>
+            </div>
+            <div class="slot-actions">
+              <div class="cal-btns">
+                <button class="btn-cal btn-ics" onclick="quickICS('${key}',${i})">📥 .ics</button>
+                <a class="btn-cal btn-gcal" href="${gcalUrl(dt,sl,entry.name)}" target="_blank" rel="noopener">📅 GCal</a>
+              </div>
+              <button class="btn btn-remove" onclick="removeSlot('${key}',${i})">Remove</button>
+            </div>`;
+        } else {
+          row.innerHTML=`
+            <span class="slot-icon">🍖</span>
+            <span class="slot-time">${sl.label}</span>
+            <div class="slot-mid"><span class="open-badge">⚾ Open · 1 Needed</span></div>
+            <div class="slot-actions">
+              <button class="btn btn-signup" onclick="openSignUp('${key}',${i})">Sign Up</button>
+            </div>`;
+        }
+        list.appendChild(row);
+      });
+    });
+    main.appendChild(sec);
+  });
+}
+
+// ── SIGN-UP MODAL ──────────────────────────────────────────────────────────
+function openSignUp(key,idx){
+  pending={key,idx};
+  const dt=dateObj(key), sl=slotObj(idx);
+  document.getElementById('modal-info').innerHTML=
+    `${dt.label}<br>${sl.label}`;
+  ['inp-name','inp-email'].forEach(id=>{
+    const el=document.getElementById(id); el.value=''; el.classList.remove('err');
+  });
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('inp-name').focus(),80);
+}
+function closeSignUp(){ document.getElementById('overlay').classList.remove('open'); pending=null; }
+
+function markErr(id,ph){
+  const el=document.getElementById(id);
+  el.classList.add('err'); el.placeholder=ph; el.value='';
+  setTimeout(()=>{ el.classList.remove('err'); el.placeholder=''; },1800);
+}
+
+function confirmSignUp(){
+  const name=document.getElementById('inp-name').value.trim();
+  const email=document.getElementById('inp-email').value.trim();
+  let ok=true;
+  if(!name){ markErr('inp-name','Please enter your name!'); ok=false; }
+  if(!email||!email.includes('@')||!email.includes('.')){ markErr('inp-email','Enter a valid email!'); ok=false; }
+  if(!ok) return;
+
+  const {key,idx}=pending;
+  state[`${key}_${idx}`]={name,email};
+  save(state); closeSignUp(); render();
+
+  calData={date:dateObj(key), slot:slotObj(idx), name, email};
+  document.getElementById('success-recap').innerHTML=
+    `${esc(name)}<br>${calData.date.label}<br>${calData.slot.label}`;
+  document.getElementById('gcal-link').href=gcalUrl(calData.date,calData.slot,name);
+  document.getElementById('success-overlay').classList.add('open');
+}
+
+// ── SUCCESS MODAL ──────────────────────────────────────────────────────────
+function downloadICS(){ if(calData) downloadICSBlob(calData.date,calData.slot,calData.name); }
+function closeSuccess(){
+  document.getElementById('success-overlay').classList.remove('open');
+  calData=null;
+  showToast("⚾ YOU'RE LOCKED IN — SEE YOU AT THE PARK!");
+}
+
+// ── QUICK CAL FROM ROW ─────────────────────────────────────────────────────
+function quickICS(key,idx){
+  const e=state[`${key}_${idx}`]; if(!e) return;
+  downloadICSBlob(dateObj(key),slotObj(idx),e.name);
+}
+
+// ── REMOVE ─────────────────────────────────────────────────────────────────
+function removeSlot(key,idx){
+  const e=state[`${key}_${idx}`]; if(!e) return;
+  if(confirm(`Remove ${e.name} from this slot?`)){
+    delete state[`${key}_${idx}`]; save(state); render();
+    showToast(`❌ ${e.name.toUpperCase()} REMOVED`);
+  }
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3800);
+}
+
+// ── KEYBOARD ───────────────────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ closeSignUp(); closeSuccess(); }
+  if(e.key==='Enter' && document.getElementById('overlay').classList.contains('open')) confirmSignUp();
+});
+['overlay','success-overlay'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{
+    if(e.target.id===id){ closeSignUp(); closeSuccess(); }
+  });
+});
+
+// ── STADIUM LIGHTS ─────────────────────────────────────────────────────────
+(function buildLights(){
+  const bar=document.getElementById('lights');
+  const count=Math.ceil(window.innerWidth/50)+2;
+  for(let i=0;i<count;i++){
+    const pole=document.createElement('div');
+    pole.className='light-pole';
+    const bulb=document.createElement('div');
+    bulb.className='light-bulb';
+    bulb.style.left=`${10+Math.random()*20}px`;
+    bulb.style.animationDelay=`${Math.random()*.5}s`;
+    pole.appendChild(bulb); bar.appendChild(pole);
+  }
+})();
+
+render();
+</script>
+</body>
+</html>
